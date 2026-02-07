@@ -25,6 +25,7 @@ class ComputerTool:
         max_wait_seconds: float = 0.8,
         dry_run: bool = True,
         max_actions_per_run: int = 150,
+        listing_snapshots: dict[str, list[dict[str, Any]]] | None = None,
         seed: int = 17,
     ) -> None:
         self.min_wait_seconds = min_wait_seconds
@@ -33,6 +34,7 @@ class ComputerTool:
         self.max_actions_per_run = max_actions_per_run
         self._rng = Random(seed)
         self.actions: list[ComputerAction] = []
+        self.listing_snapshots = listing_snapshots or {}
 
     def _record(self, action: str, **payload: Any) -> dict[str, Any]:
         if len(self.actions) >= self.max_actions_per_run:
@@ -100,6 +102,30 @@ class ComputerTool:
 
     def get_action_count(self) -> int:
         return len(self.actions)
+
+    def extract_listing_cards(
+        self,
+        *,
+        profile_name: str,
+        source_url: str,
+        max_cards: int,
+    ) -> dict[str, Any]:
+        self._record(
+            "extract_listing_cards",
+            profile_name=profile_name,
+            source_url=source_url,
+            max_cards=max_cards,
+        )
+        cards = self.listing_snapshots.get(profile_name, [])[:max_cards]
+        return {
+            "cards": cards,
+            "page_text": "",
+            "status_code": None,
+            "current_url": source_url,
+        }
+
+    def set_listing_snapshots(self, listing_snapshots: dict[str, list[dict[str, Any]]]) -> None:
+        self.listing_snapshots = listing_snapshots
 
     def as_adk_tools(self) -> list[Any]:
         try:

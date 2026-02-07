@@ -16,6 +16,7 @@ hard_limits:
   stop_on_block_count: 2
 runtime:
   mode: dry_run
+  listing_source: computer
   dry_run: true
   min_wait_seconds: 0.2
   max_wait_seconds: 0.8
@@ -24,8 +25,8 @@ runtime:
   captured_at_timezone: Europe/Madrid
   real_run_limits:
     max_cards_per_profile: 10
-    max_detail_opens_per_profile: 1
-    max_detail_opens_per_run: 2
+    max_detail_opens_per_profile: 0
+    max_detail_opens_per_run: 0
 paths:
   state_dir: state
   output_dir: output

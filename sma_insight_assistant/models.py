@@ -22,6 +22,7 @@ class HardLimitsConfig(BaseModel):
 
 class RuntimeConfig(BaseModel):
     mode: Literal["dry_run", "real_run_safe"] = "dry_run"
+    listing_source: Literal["computer", "http_fetch"] | None = None
     dry_run: bool = True
     min_wait_seconds: float = Field(default=0.2, ge=0)
     max_wait_seconds: float = Field(default=0.8, ge=0)
@@ -38,13 +39,15 @@ class RuntimeConfig(BaseModel):
                 self.max_actions_per_run = 100
         else:
             self.dry_run = True
+        if self.listing_source is None:
+            self.listing_source = "computer" if self.mode == "real_run_safe" else "http_fetch"
         return self
 
 
 class RealRunLimitsConfig(BaseModel):
     max_cards_per_profile: int = Field(default=10, gt=0)
-    max_detail_opens_per_profile: int = Field(default=1, gt=0)
-    max_detail_opens_per_run: int = Field(default=2, gt=0)
+    max_detail_opens_per_profile: int = Field(default=0, ge=0)
+    max_detail_opens_per_run: int = Field(default=0, ge=0)
 
 
 class PathsConfig(BaseModel):

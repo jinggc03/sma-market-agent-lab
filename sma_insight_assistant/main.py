@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,7 @@ import yaml
 from sma_insight_assistant.agents.insight_agent import InsightAgent
 from sma_insight_assistant.models import (
     ProfilesConfig,
+    RuntimeConfig,
     RunState,
     SeenListingsState,
     SettingsConfig,
@@ -67,11 +69,32 @@ def initialize_state_files(settings: SettingsConfig, file_store: FileStore) -> t
     return seen_path, run_path
 
 
+def apply_runtime_env_overrides(settings: SettingsConfig) -> SettingsConfig:
+    mode = os.getenv("RUNTIME_MODE")
+    listing_source = os.getenv("LISTING_SOURCE")
+    max_actions = os.getenv("MAX_ACTIONS_PER_RUN")
+
+    if not any([mode, listing_source, max_actions]):
+        return settings
+
+    runtime_payload = settings.runtime.model_dump()
+    if mode:
+        runtime_payload["mode"] = mode
+    if listing_source:
+        runtime_payload["listing_source"] = listing_source
+    if max_actions:
+        runtime_payload["max_actions_per_run"] = int(max_actions)
+
+    settings.runtime = RuntimeConfig.model_validate(runtime_payload)
+    return settings
+
+
 def main() -> None:
     package_dir = Path(__file__).resolve().parent
     config_dir = package_dir / "config"
 
     settings = load_settings(config_dir)
+    settings = apply_runtime_env_overrides(settings)
     profiles = load_profiles(config_dir)
 
     if len(profiles.profiles) < 1:
