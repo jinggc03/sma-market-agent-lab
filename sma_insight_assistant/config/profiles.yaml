@@ -1,0 +1,12 @@
+profiles:
+  - name: Audi A5 Sportback
+    search_url: https://www.coches.net/coches-segunda-mano/audi-a5-sportback.htm
+    limits:
+      max_cards_per_profile: 30
+      max_detail_opens_per_profile: 2
+
+  - name: Audi A5 Coupe/Avant
+    search_url: https://www.coches.net/coches-segunda-mano/audi-a5-coupe.htm
+    limits:
+      max_cards_per_profile: 30
+      max_detail_opens_per_profile: 2

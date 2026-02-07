@@ -1,0 +1,36 @@
+llm_model: gpt-5-mini
+source: coches.net
+role: premium_car_hunter
+search_profile:
+  brand: Audi
+  model: A5
+  max_age_years: 5
+  eco_label:
+    - ECO
+    - CERO
+  seller_type: private_only
+hard_limits:
+  max_cards_per_profile: 30
+  max_detail_opens_per_profile: 2
+  max_detail_opens_per_run: 6
+  stop_on_block_count: 2
+runtime:
+  mode: dry_run
+  dry_run: true
+  min_wait_seconds: 0.2
+  max_wait_seconds: 0.8
+  enable_toon_output: true
+  max_actions_per_run: 150
+  captured_at_timezone: Europe/Madrid
+  real_run_limits:
+    max_cards_per_profile: 10
+    max_detail_opens_per_profile: 1
+    max_detail_opens_per_run: 2
+paths:
+  state_dir: state
+  output_dir: output
+  seen_listings_file: seen_listings.json
+  run_state_file: run_state.json
+  latest_json_file: latest.json
+  latest_toon_file: latest.toon
+  run_report_file: run_report.md

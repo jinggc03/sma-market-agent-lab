@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+.env
+
+# Runtime outputs
+sma_insight_assistant/output/latest.json
+sma_insight_assistant/output/latest.toon
+sma_insight_assistant/output/run_report.md

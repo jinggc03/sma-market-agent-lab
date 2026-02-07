@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "sma-insight-assistant"
+version = "0.1.0"
+description = "Internal decision-support assistant scaffold for StartMotion experts"
+authors = ["StartMotion <dev@startmotion.local>"]
+readme = "README.md"
+packages = [{ include = "sma_insight_assistant" }]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+pydantic = "^2.10.0"
+pyyaml = "^6.0.2"
+litellm = "^1.81.8"
+google-adk = "1.24.1"
+requests = "^2.32.5"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.4"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,12 @@
+{
+  "runs": 0,
+  "listings_seen_total": 0,
+  "detail_opens_total": 0,
+  "block_count_total": 0,
+  "action_count_total": 0,
+  "actions_used": 0,
+  "last_run_at": null,
+  "last_plan": null,
+  "last_run_summary": null,
+  "last_stop_reason": null
+}
