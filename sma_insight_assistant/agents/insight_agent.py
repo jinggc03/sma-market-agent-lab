@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from random import uniform
 from collections import Counter
@@ -30,7 +31,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
     "Audi A5 Sportback": [
         {
             "id": "sportback-001",
-            "url": "https://www.coches.net/audi-a5-sportback-40-tfsi-2022-madrid-58500001-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-sportback-40-tfsi-2022-madrid-58500001-covo.aspx",
             "title": "Audi A5 Sportback 40 TFSI 2022",
             "price_eur": 32900,
             "year": 2022,
@@ -46,7 +47,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "sportback-002",
-            "url": "https://www.coches.net/audi-a5-sportback-35-tdi-2020-barcelona-58500002-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-sportback-35-tdi-2020-barcelona-58500002-covo.aspx",
             "title": "Audi A5 Sportback 35 TDI 2020",
             "price_eur": 31900,
             "year": 2020,
@@ -62,7 +63,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "sportback-003",
-            "url": "https://www.coches.net/audi-a5-sportback-45-tfsi-2021-valencia-58500003-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-sportback-45-tfsi-2021-valencia-58500003-covo.aspx",
             "title": "Audi A5 Sportback 45 TFSI quattro 2021",
             "price_eur": 35900,
             "year": 2021,
@@ -78,7 +79,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "sportback-004",
-            "url": "https://www.coches.net/audi-a5-sportback-40-tdi-2019-sevilla-58500004-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-sportback-40-tdi-2019-sevilla-58500004-covo.aspx",
             "title": "Audi A5 Sportback 40 TDI 2019",
             "price_eur": 27900,
             "year": 2019,
@@ -94,7 +95,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "sportback-005",
-            "url": "https://www.coches.net/audi-a5-sportback-40-tfsi-2023-malaga-58500005-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-sportback-40-tfsi-2023-malaga-58500005-covo.aspx",
             "title": "Audi A5 Sportback 40 TFSI 2023",
             "price_eur": 40900,
             "year": 2023,
@@ -112,7 +113,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
     "Audi A5 Coupe/Avant": [
         {
             "id": "coupe-001",
-            "url": "https://www.coches.net/audi-a5-coupe-40-tfsi-2021-alicante-58501001-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-coupe-40-tfsi-2021-alicante-58501001-covo.aspx",
             "title": "Audi A5 Coupe 40 TFSI 2021",
             "price_eur": 30500,
             "year": 2021,
@@ -128,7 +129,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "coupe-002",
-            "url": "https://www.coches.net/audi-a5-coupe-35-tdi-2020-zaragoza-58501002-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-coupe-35-tdi-2020-zaragoza-58501002-covo.aspx",
             "title": "Audi A5 Coupe 35 TDI 2020",
             "price_eur": 29900,
             "year": 2020,
@@ -144,7 +145,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "coupe-003",
-            "url": "https://www.coches.net/audi-a5-coupe-40-tfsi-2022-bilbao-58501003-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-coupe-40-tfsi-2022-bilbao-58501003-covo.aspx",
             "title": "Audi A5 Coupe 40 TFSI 2022",
             "price_eur": 31800,
             "year": 2022,
@@ -160,7 +161,7 @@ MOCK_PROFILE_LISTINGS: dict[str, list[dict[str, Any]]] = {
         },
         {
             "id": "coupe-004",
-            "url": "https://www.coches.net/audi-a5-coupe-40-tfsi-2022-captcha-58501004-covo.aspx",
+            "url": "https://example-marketplace.invalid/audi-a5-coupe-40-tfsi-2022-captcha-58501004-covo.aspx",
             "title": "Ups! Parece que algo no va bien...",
             "price_eur": 31000,
             "year": 2022,
@@ -213,6 +214,7 @@ class InsightAgent:
 
         detail_opens_this_run = 0
         blocks_this_run = 0
+        llm_calls_total = 0
         run_stop_reason: str | None = None
 
         for profile in selected_profiles:
@@ -221,7 +223,7 @@ class InsightAgent:
             profile_action_start = self.computer_tool.get_action_count()
 
             try:
-                self.computer_tool.open_url("https://www.coches.net")
+                self.computer_tool.open_url(self.settings.marketplace_base_url)
                 self._wait_human()
                 self.computer_tool.click("accept-cookies-if-visible")
                 self._wait_human()
@@ -257,10 +259,6 @@ class InsightAgent:
 
             preselected_for_detail: list[tuple[int, dict[str, Any]]] = []
             for listing in listings[: profile_limits["max_cards_per_profile"]]:
-                if detail_opens_this_run >= self._max_detail_opens_per_run():
-                    metrics.stop_reason = "max_detail_opens_per_run_reached"
-                    break
-
                 metrics.cards_reviewed += 1
 
                 listing_id = self._stable_listing_id(listing)
@@ -278,11 +276,16 @@ class InsightAgent:
                     continue
 
                 if self.settings.runtime.mode == "real_run_safe":
-                    preselected_for_detail.append((self._score_real_run_opening(listing), listing))
+                    opening_score, llm_used = self._score_real_run_opening(listing)
+                    llm_calls_total += int(llm_used)
+                    preselected_for_detail.append((opening_score, listing))
                     continue
 
                 if metrics.detail_opens >= profile_limits["max_detail_opens_per_profile"]:
                     metrics.stop_reason = "max_detail_opens_per_profile_reached"
+                    break
+                if detail_opens_this_run >= self._max_detail_opens_per_run():
+                    metrics.stop_reason = "max_detail_opens_per_run_reached"
                     break
 
                 try:
@@ -333,6 +336,25 @@ class InsightAgent:
 
             if self.settings.runtime.mode == "real_run_safe" and run_stop_reason is None and not metrics.blocked:
                 preselected_for_detail.sort(key=lambda item: item[0], reverse=True)
+                if profile_limits["max_detail_opens_per_profile"] == 0:
+                    for _, listing in preselected_for_detail[:1]:
+                        listing_id = self._stable_listing_id(listing)
+                        candidate, reason = self._build_listing_only_candidate(listing)
+                        if candidate is None:
+                            self._append_seen_flag(seen_state, listing_id, reason)
+                            self._track_discard(metrics, discard_patterns_global, reason)
+                            continue
+                        all_candidates.append(candidate)
+                        metrics.candidates_found += 1
+                        self._append_seen_flag(seen_state, listing_id, "listing_only_shortlist")
+                    if metrics.stop_reason is None:
+                        metrics.stop_reason = "listing_only_mode"
+                    metrics.actions_used = self.computer_tool.get_action_count() - profile_action_start
+                    profile_metrics.append(metrics)
+                    if run_stop_reason is not None:
+                        break
+                    continue
+
                 for _, listing in preselected_for_detail:
                     if metrics.detail_opens >= profile_limits["max_detail_opens_per_profile"]:
                         metrics.stop_reason = "max_detail_opens_per_profile_reached"
@@ -408,6 +430,7 @@ class InsightAgent:
             actions_total=self.computer_tool.get_action_count(),
             detail_opens_total=detail_opens_this_run,
             blocks_total=blocks_this_run,
+            llm_calls_total=llm_calls_total,
             block_events=block_events,
             run_stop_reason=run_stop_reason,
         )
@@ -427,6 +450,7 @@ class InsightAgent:
             "detail_opens": detail_opens_this_run,
             "candidates": len(all_candidates),
             "blocks": blocks_this_run,
+            "llm_calls_total": llm_calls_total,
             "actions_total": self.computer_tool.get_action_count(),
             "stop_reason": run_stop_reason,
             "discard_patterns": dict(discard_patterns_global),
@@ -445,6 +469,7 @@ class InsightAgent:
 
         metrics_payload = {
             "mode": self.settings.runtime.mode,
+            "listing_source": self.settings.runtime.listing_source,
             "actions_total": self.computer_tool.get_action_count(),
             "actions_used": self.computer_tool.get_action_count(),
             "action_budget": self.settings.runtime.max_actions_per_run,
@@ -455,6 +480,7 @@ class InsightAgent:
             "fragile_component": fragile,
             "detail_opens": detail_opens_this_run,
             "blocks": blocks_this_run,
+            "llm_calls_total": llm_calls_total,
             "stop_reason": run_stop_reason,
         }
 
@@ -469,20 +495,40 @@ class InsightAgent:
         )
 
     def _build_execution_plan(self, profiles: list[SearchProfile]) -> dict[str, Any]:
-        return {
-            "mode": self.settings.runtime.mode,
-            "profiles_to_execute": [profile.name for profile in profiles],
-            "active_limits": {
+        if self.settings.runtime.mode == "real_run_safe":
+            active_limits = {
+                "max_cards_per_profile": min(
+                    self.settings.hard_limits.max_cards_per_profile,
+                    self.settings.runtime.real_run_limits.max_cards_per_profile,
+                ),
+                "max_detail_opens_per_profile": min(
+                    self.settings.hard_limits.max_detail_opens_per_profile,
+                    self.settings.runtime.real_run_limits.max_detail_opens_per_profile,
+                ),
+                "max_detail_opens_per_run": min(
+                    self.settings.hard_limits.max_detail_opens_per_run,
+                    self.settings.runtime.real_run_limits.max_detail_opens_per_run,
+                ),
+                "stop_on_block_count": self.settings.hard_limits.stop_on_block_count,
+                "max_actions_per_run": self.settings.runtime.max_actions_per_run,
+                "max_profiles_per_run": 2,
+                "limits_source": "real_run_limits",
+            }
+        else:
+            active_limits = {
                 "max_cards_per_profile": self.settings.hard_limits.max_cards_per_profile,
                 "max_detail_opens_per_profile": self.settings.hard_limits.max_detail_opens_per_profile,
                 "max_detail_opens_per_run": self.settings.hard_limits.max_detail_opens_per_run,
                 "stop_on_block_count": self.settings.hard_limits.stop_on_block_count,
                 "max_actions_per_run": self.settings.runtime.max_actions_per_run,
-                "max_profiles_per_run_real": 2,
-                "max_cards_per_profile_real": self.settings.runtime.real_run_limits.max_cards_per_profile,
-                "max_detail_opens_per_profile_real": self.settings.runtime.real_run_limits.max_detail_opens_per_profile,
-                "max_detail_opens_per_run_real": self.settings.runtime.real_run_limits.max_detail_opens_per_run,
-            },
+                "limits_source": "hard_limits",
+            }
+
+        return {
+            "mode": self.settings.runtime.mode,
+            "listing_source": self.settings.runtime.listing_source,
+            "profiles_to_execute": [profile.name for profile in profiles],
+            "active_limits": active_limits,
             "selection_strategy": (
                 "Open detail only when card score is high (brand/model + recency + eco/seller signals),"
                 " then validate strict candidate rules on detail page."
@@ -496,6 +542,7 @@ class InsightAgent:
                 self.settings.paths.latest_toon_file if self.settings.runtime.enable_toon_output else None,
                 self.settings.paths.run_report_file,
             ],
+            "manual_input_file": self.settings.runtime.manual_input_file,
             "stop_criteria": [
                 "Per-profile card budget reached",
                 "Per-profile detail-open budget reached",
@@ -508,6 +555,7 @@ class InsightAgent:
     def _print_execution_plan(self, plan: dict[str, Any]) -> None:
         print("PLAN BEFORE EXECUTION")
         print(f"- Mode: {plan['mode']}")
+        print(f"- Listing source: {plan['listing_source']}")
         print(f"- Profiles: {', '.join(plan['profiles_to_execute'])}")
         limits = plan["active_limits"]
         print(
@@ -520,19 +568,22 @@ class InsightAgent:
                 blocks=limits["stop_on_block_count"],
             )
         )
+        print(f"- Limits source: {limits['limits_source']}")
         if plan["mode"] == "real_run_safe":
             print(
                 "- Real-safe limits: profiles/run={profiles}, cards/profile={cards}, detail/profile={detail}, detail/run={detail_run}".format(
-                    profiles=limits["max_profiles_per_run_real"],
-                    cards=limits["max_cards_per_profile_real"],
-                    detail=limits["max_detail_opens_per_profile_real"],
-                    detail_run=limits["max_detail_opens_per_run_real"],
+                    profiles=limits["max_profiles_per_run"],
+                    cards=limits["max_cards_per_profile"],
+                    detail=limits["max_detail_opens_per_profile"],
+                    detail_run=limits["max_detail_opens_per_run"],
                 )
             )
         print(f"- Selection strategy: {plan['selection_strategy']}")
         print(f"- Anti-block strategy: {plan['anti_block_strategy']}")
         output_targets = [item for item in plan["outputs"] if item is not None]
         print(f"- Outputs: {', '.join(output_targets)}")
+        if plan["listing_source"] == "manual_import":
+            print(f"- Manual input file: {plan['manual_input_file']}")
         print(f"- Stop criteria: {', '.join(plan['stop_criteria'])}")
         print("EXECUTION START")
 
@@ -555,10 +606,52 @@ class InsightAgent:
         }
 
     def _load_profile_cards(self, profile: SearchProfile) -> tuple[list[dict[str, Any]], dict[str, str] | None]:
+        if self.settings.runtime.listing_source == "manual_import":
+            return self._load_profile_cards_manual(profile)
+
         if self.settings.runtime.mode == "dry_run":
             return MOCK_PROFILE_LISTINGS.get(profile.name, []), None
 
+        if self.settings.runtime.listing_source == "computer":
+            return self._load_profile_cards_computer(profile)
+
         return self._load_profile_cards_real(profile)
+
+    def _load_profile_cards_manual(self, profile: SearchProfile) -> tuple[list[dict[str, Any]], dict[str, str] | None]:
+        payload = self.file_store.read_json(
+            self.settings.runtime.manual_input_file,
+            default={"profiles": {}},
+        )
+        profiles_payload = payload.get("profiles", {})
+        if not isinstance(profiles_payload, dict):
+            return [], {"step": "manual_import", "reason": "invalid_manual_input_format"}
+
+        raw_cards = profiles_payload.get(profile.name, [])
+        if not isinstance(raw_cards, list):
+            return [], {"step": "manual_import", "reason": "invalid_manual_profile_cards"}
+
+        cards = [card for card in raw_cards if isinstance(card, dict)]
+        return cards[: self._profile_limits(profile)["max_cards_per_profile"]], None
+
+    def _load_profile_cards_computer(self, profile: SearchProfile) -> tuple[list[dict[str, Any]], dict[str, str] | None]:
+        payload = self.computer_tool.extract_listing_cards(
+            profile_name=profile.name,
+            source_url=profile.search_url,
+            max_cards=self._profile_limits(profile)["max_cards_per_profile"],
+        )
+        cards = payload.get("cards", [])
+        page_text = str(payload.get("page_text", ""))
+        status_code = payload.get("status_code")
+        current_url = str(payload.get("current_url", profile.search_url))
+
+        if self.computer_tool.detect_block(page_text, status_code=status_code, url=current_url):
+            return [], {"step": "listing_scan", "reason": "computer_source_blocked"}
+
+        if not isinstance(cards, list):
+            return [], {"step": "listing_scan", "reason": "invalid_cards_payload"}
+
+        normalized_cards = [card for card in cards if isinstance(card, dict)]
+        return normalized_cards[: self._profile_limits(profile)["max_cards_per_profile"]], None
 
     def _load_profile_cards_real(self, profile: SearchProfile) -> tuple[list[dict[str, Any]], dict[str, str] | None]:
         try:
@@ -640,7 +733,7 @@ class InsightAgent:
 
     def _should_open_detail(self, listing: dict[str, Any]) -> bool:
         if self.settings.runtime.mode == "real_run_safe":
-            return self._score_real_run_opening(listing) >= 3
+            return self._score_real_run_opening_heuristic(listing) >= 3
 
         current_year = date.today().year
         min_year = current_year - self.settings.search_profile.max_age_years
@@ -658,7 +751,7 @@ class InsightAgent:
             price_eur=int(listing.get("price_eur", 0) or 0),
         )
 
-    def _score_real_run_opening(self, listing: dict[str, Any]) -> int:
+    def _score_real_run_opening_heuristic(self, listing: dict[str, Any]) -> int:
         score = 0
         title = str(listing.get("title", "")).lower()
         if self.settings.search_profile.brand.lower() in title:
@@ -678,8 +771,47 @@ class InsightAgent:
         seller_type = str(listing.get("seller_type", "")).lower()
         if seller_type == "private":
             score += 1
-
         return score
+
+    def _score_real_run_opening(self, listing: dict[str, Any]) -> tuple[int, bool]:
+        score = self._score_real_run_opening_heuristic(listing)
+        llm_score = self._score_real_run_opening_with_llm(listing)
+        if llm_score is None:
+            return score, False
+        return max(score, llm_score), True
+
+    def _score_real_run_opening_with_llm(self, listing: dict[str, Any]) -> int | None:
+        if not os.getenv("OPENAI_API_KEY"):
+            return None
+
+        try:
+            from litellm import completion
+        except Exception:
+            return None
+
+        prompt = (
+            "Score this used-car listing for opening detail in real_run_safe mode. "
+            "Return only one integer between 0 and 5.\n"
+            f"Title: {listing.get('title', '')}\n"
+            f"Year: {listing.get('year', 0)}\n"
+            f"Price EUR: {listing.get('price_eur', 0)}\n"
+            f"KM: {listing.get('kilometers', 0)}\n"
+            f"ECO label: {listing.get('eco_label', '')}\n"
+            f"Seller type: {listing.get('seller_type', '')}\n"
+        )
+
+        try:
+            response = completion(
+                model=self.settings.llm_model,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=3,
+                temperature=0,
+            )
+            raw = response["choices"][0]["message"]["content"]
+            score = int(str(raw).strip().split()[0])
+            return max(0, min(5, score))
+        except Exception:
+            return None
 
     def _evaluate_detail_listing(self, listing: dict[str, Any]) -> tuple[Candidate | None, str]:
         title = str(listing.get("title", ""))
@@ -744,6 +876,32 @@ class InsightAgent:
             location=str(listing.get("location", "")),
             seller_type="private",
             short_notes=short_notes,
+        )
+        return candidate, "accepted"
+
+    def _build_listing_only_candidate(self, listing: dict[str, Any]) -> tuple[Candidate | None, str]:
+        eco_label = str(listing.get("eco_label", "")).upper()
+        if not eco_label:
+            return None, "eco_label_missing"
+
+        price_eur = int(listing.get("price_eur", 0) or 0)
+        if price_eur <= 0:
+            return None, "price_missing"
+
+        candidate = Candidate(
+            listing_id=self._stable_listing_id(listing),
+            url=str(listing.get("url", "")),
+            title=str(listing.get("title", "")),
+            price_eur=price_eur,
+            year=int(listing.get("year", 0) or 0),
+            kilometers=int(listing.get("kilometers", 0) or 0),
+            fuel=str(listing.get("fuel", "")),
+            eco_label=eco_label,
+            location=str(listing.get("location", "")),
+            seller_type="private",
+            short_notes=(
+                "Listing-only shortlist: high-score card in real_run_safe with detail openings disabled."
+            ),
         )
         return candidate, "accepted"
 
@@ -846,8 +1004,8 @@ class InsightAgent:
 
     def _build_toon_output(self, latest_payload: dict[str, Any]) -> str:
         lines = [
-            "source: coches.net",
-            "role: premium_car_hunter",
+            f"source: {self.settings.source}",
+            f"role: {self.settings.role}",
             f"captured_at: {latest_payload['captured_at']}",
             "candidates:",
         ]
@@ -891,6 +1049,7 @@ class InsightAgent:
         actions_total: int,
         detail_opens_total: int,
         blocks_total: int,
+        llm_calls_total: int,
         block_events: list[dict[str, str]],
         run_stop_reason: str | None,
     ) -> str:
@@ -906,14 +1065,18 @@ class InsightAgent:
             "",
             "## Runtime observability",
             f"- Mode: {self.settings.runtime.mode}",
+            f"- listing_source: {self.settings.runtime.listing_source}",
             f"- actions_used: {actions_total}/{self.settings.runtime.max_actions_per_run}",
             f"- cards_scanned_total: {total_cards}",
             f"- details_opened_total: {detail_opens_total}",
             f"- block_count: {blocks_total}",
+            f"- llm_calls_total: {llm_calls_total}",
             f"- Stop reason: {run_stop_reason or 'completed'}",
             "",
             "## Discard patterns",
         ]
+        if self.settings.runtime.listing_source == "manual_import":
+            lines.insert(11, f"- manual_input_file: {self.settings.runtime.manual_input_file}")
 
         if discard_patterns:
             for reason, count in discard_patterns.most_common():

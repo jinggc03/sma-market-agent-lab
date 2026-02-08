@@ -1,5 +1,6 @@
 llm_model: gpt-5-mini
-source: coches.net
+source: ${MARKETPLACE_SOURCE_NAME}
+marketplace_base_url: ${MARKETPLACE_BASE_URL}
 role: premium_car_hunter
 search_profile:
   brand: Audi
@@ -23,6 +24,7 @@ runtime:
   enable_toon_output: true
   max_actions_per_run: 150
   captured_at_timezone: Europe/Madrid
+  manual_input_file: input/manual_listings.json
   real_run_limits:
     max_cards_per_profile: 10
     max_detail_opens_per_profile: 0

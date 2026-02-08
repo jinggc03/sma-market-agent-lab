@@ -22,23 +22,39 @@ class HardLimitsConfig(BaseModel):
 
 class RuntimeConfig(BaseModel):
     mode: Literal["dry_run", "real_run_safe"] = "dry_run"
-    listing_source: Literal["computer", "http_fetch"] | None = None
-    dry_run: bool = True
+    listing_source: Literal["computer", "http_fetch", "manual_import"] | None = None
+    dry_run: bool | None = None
     min_wait_seconds: float = Field(default=0.2, ge=0)
     max_wait_seconds: float = Field(default=0.8, ge=0)
     enable_toon_output: bool = True
     max_actions_per_run: int = Field(default=150, gt=0)
     captured_at_timezone: str = "Europe/Madrid"
+    manual_input_file: str = "input/manual_listings.json"
     real_run_limits: "RealRunLimitsConfig" = Field(default_factory=lambda: RealRunLimitsConfig())
 
+    @model_validator(mode="before")
+    @classmethod
+    def resolve_mode_from_legacy_dry_run(cls, payload: Any) -> Any:
+        if not isinstance(payload, dict):
+            return payload
+
+        normalized = dict(payload)
+        has_dry_run = normalized.get("dry_run") is not None
+        mode = normalized.get("mode")
+
+        if has_dry_run and bool(normalized["dry_run"]):
+            normalized["mode"] = "dry_run"
+        elif has_dry_run and mode is None:
+            normalized["mode"] = "real_run_safe"
+
+        return normalized
+
     @model_validator(mode="after")
-    def align_mode_and_dry_run(self) -> "RuntimeConfig":
+    def align_runtime_fields(self) -> "RuntimeConfig":
+        self.dry_run = self.mode == "dry_run"
         if self.mode == "real_run_safe":
-            self.dry_run = False
             if self.max_actions_per_run == 150:
                 self.max_actions_per_run = 100
-        else:
-            self.dry_run = True
         if self.listing_source is None:
             self.listing_source = "computer" if self.mode == "real_run_safe" else "http_fetch"
         return self
@@ -62,7 +78,8 @@ class PathsConfig(BaseModel):
 
 class SettingsConfig(BaseModel):
     llm_model: str
-    source: str = "coches.net"
+    source: str = "marketplace"
+    marketplace_base_url: str = "https://example-marketplace.invalid"
     role: str = "premium_car_hunter"
     search_profile: SearchProfileConfig = Field(default_factory=SearchProfileConfig)
     hard_limits: HardLimitsConfig = Field(default_factory=HardLimitsConfig)

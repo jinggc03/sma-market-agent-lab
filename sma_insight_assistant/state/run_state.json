@@ -1,12 +1,58 @@
 {
-  "runs": 0,
-  "listings_seen_total": 0,
-  "detail_opens_total": 0,
+  "runs": 2,
+  "listings_seen_total": 11,
+  "detail_opens_total": 4,
   "block_count_total": 0,
-  "action_count_total": 0,
-  "actions_used": 0,
-  "last_run_at": null,
-  "last_plan": null,
-  "last_run_summary": null,
+  "action_count_total": 40,
+  "actions_used": 28,
+  "last_run_at": "2026-02-08T09:07:30.370674+00:00",
+  "last_plan": {
+    "mode": "dry_run",
+    "listing_source": "computer",
+    "profiles_to_execute": [
+      "Audi A5 Sportback",
+      "Audi A5 Coupe/Avant"
+    ],
+    "active_limits": {
+      "max_cards_per_profile": 30,
+      "max_detail_opens_per_profile": 2,
+      "max_detail_opens_per_run": 6,
+      "stop_on_block_count": 2,
+      "max_actions_per_run": 150,
+      "limits_source": "hard_limits"
+    },
+    "selection_strategy": "Open detail only when card score is high (brand/model + recency + eco/seller signals), then validate strict candidate rules on detail page.",
+    "anti_block_strategy": "Human-like waits, sequential browsing, no Ctrl+F, no rapid back/forward, no multi-tab bursts, immediate stop on block signal.",
+    "outputs": [
+      "latest.json",
+      "latest.toon",
+      "run_report.md"
+    ],
+    "manual_input_file": "input/manual_listings.json",
+    "stop_criteria": [
+      "Per-profile card budget reached",
+      "Per-profile detail-open budget reached",
+      "Run detail-open budget reached",
+      "Action budget reached",
+      "Block count threshold reached"
+    ]
+  },
+  "last_run_summary": {
+    "profiles_executed": [
+      "Audi A5 Sportback",
+      "Audi A5 Coupe/Avant"
+    ],
+    "cards_reviewed": 9,
+    "detail_opens": 4,
+    "candidates": 4,
+    "blocks": 0,
+    "llm_calls_total": 0,
+    "actions_total": 28,
+    "stop_reason": null,
+    "discard_patterns": {
+      "eco_label_missing": 2,
+      "seller_not_private": 1
+    }
+  },
   "last_stop_reason": null
 }

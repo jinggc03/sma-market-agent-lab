@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "sma-insight-assistant"
+name = "sma-market-agent-lab"
 version = "0.1.0"
 description = "Internal decision-support assistant scaffold for StartMotion experts"
 authors = ["StartMotion <dev@startmotion.local>"]

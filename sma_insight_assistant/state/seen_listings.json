@@ -1,4 +1,137 @@
 {
-  "seen_ids": [],
-  "listings": {}
+  "seen_ids": [
+    "manual-sportback-001",
+    "manual-coupe-001",
+    "sportback-001",
+    "sportback-002",
+    "sportback-003",
+    "sportback-004",
+    "sportback-005",
+    "coupe-001",
+    "coupe-002",
+    "coupe-003",
+    "coupe-004"
+  ],
+  "listings": {
+    "manual-sportback-001": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 32900,
+      "last_title": "Audi A5 Sportback 40 TFSI 2022",
+      "last_km": 36000,
+      "last_year": 2022,
+      "last_location": "Madrid",
+      "flags": [
+        "listing_only_shortlist"
+      ]
+    },
+    "manual-coupe-001": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 30500,
+      "last_title": "Audi A5 Coupe 40 TFSI 2021",
+      "last_km": 44000,
+      "last_year": 2021,
+      "last_location": "Alicante",
+      "flags": [
+        "listing_only_shortlist"
+      ]
+    },
+    "sportback-001": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 32900,
+      "last_title": "Audi A5 Sportback 40 TFSI 2022",
+      "last_km": 36000,
+      "last_year": 2022,
+      "last_location": "Madrid",
+      "flags": []
+    },
+    "sportback-002": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 31900,
+      "last_title": "Audi A5 Sportback 35 TDI 2020",
+      "last_km": 98000,
+      "last_year": 2020,
+      "last_location": "Barcelona",
+      "flags": [
+        "eco_label_missing"
+      ]
+    },
+    "sportback-003": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 35900,
+      "last_title": "Audi A5 Sportback 45 TFSI quattro 2021",
+      "last_km": 41000,
+      "last_year": 2021,
+      "last_location": "Valencia",
+      "flags": []
+    },
+    "sportback-004": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 27900,
+      "last_title": "Audi A5 Sportback 40 TDI 2019",
+      "last_km": 129000,
+      "last_year": 2019,
+      "last_location": "Sevilla",
+      "flags": [
+        "seller_not_private"
+      ]
+    },
+    "sportback-005": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 40900,
+      "last_title": "Audi A5 Sportback 40 TFSI 2023",
+      "last_km": 12000,
+      "last_year": 2023,
+      "last_location": "Malaga",
+      "flags": []
+    },
+    "coupe-001": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 30500,
+      "last_title": "Audi A5 Coupe 40 TFSI 2021",
+      "last_km": 44000,
+      "last_year": 2021,
+      "last_location": "Alicante",
+      "flags": []
+    },
+    "coupe-002": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 29900,
+      "last_title": "Audi A5 Coupe 35 TDI 2020",
+      "last_km": 92000,
+      "last_year": 2020,
+      "last_location": "Zaragoza",
+      "flags": [
+        "eco_label_missing"
+      ]
+    },
+    "coupe-003": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 31800,
+      "last_title": "Audi A5 Coupe 40 TFSI 2022",
+      "last_km": 25000,
+      "last_year": 2022,
+      "last_location": "Bilbao",
+      "flags": []
+    },
+    "coupe-004": {
+      "first_seen": "2026-02-08",
+      "last_seen": "2026-02-08",
+      "last_price_eur": 31000,
+      "last_title": "Ups! Parece que algo no va bien...",
+      "last_km": 29000,
+      "last_year": 2022,
+      "last_location": "Online",
+      "flags": []
+    }
+  }
 }

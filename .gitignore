@@ -4,10 +4,35 @@ __pycache__/
 .venv/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
 .DS_Store
-.env
 
-# Runtime outputs
-sma_insight_assistant/output/latest.json
-sma_insight_assistant/output/latest.toon
-sma_insight_assistant/output/run_report.md
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Runtime outputs and local runtime artifacts
+sma_insight_assistant/output/*
+!sma_insight_assistant/output/.gitkeep
+sma_insight_assistant/state/*.json
+sma_insight_assistant/input/manual_listings.json
+.adk/
+*.log
+*.pid
+
+# Large/local files not required in VCS
+llms-full.txt
+*.sqlite
+*.db
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.pkl
+*.joblib
+*.bin
+*.dylib
+*.whl
